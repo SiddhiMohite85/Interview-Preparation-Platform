@@ -1,0 +1,1 @@
+The Interview Preparation Platform is a web-based application designed to help students prepare for job interviews effectively. The platform provides resources to improve aptitude skills, communication skills, and group discussion (GD) performance. It allows multiple users to join a common discussion room and interact with each other to simulate real interview environments.
