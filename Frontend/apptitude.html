@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aptitude Quiz</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gradient-to-br from-[#9b51e0]/60 to-[#f165b9]/60 min-h-screen text-gray-800 font-sans">
+
+  <header class="bg-white/90 shadow-md p-6">
+    <h1 class="text-3xl font-bold text-center">Aptitude Practice</h1>
+    <p class="text-center text-gray-600 mt-2">Select the correct option for each question</p>
+  </header>
+
+  <main class="max-w-3xl mx-auto p-6 mt-6 bg-white/80 rounded-xl shadow-lg">
+    <div id="quiz-container">
+      <h2 id="topic-title" class="text-2xl font-semibold mb-4 text-center">Select Topic to Start Quiz</h2>
+
+      <div class="flex justify-center mb-6">
+        <select id="topicSelect" class="border p-2 rounded">
+          <option value="">-- Select Topic --</option>
+          <option value="quant">Quant</option>
+          <option value="logical">Logical</option>
+        </select>
+        <button class="ml-2 px-4 py-2 bg-purple-600 text-white rounded" onclick="startQuiz()">Start</button>
+      </div>
+
+      <div id="question-box" class="hidden">
+        <p id="question-text" class="text-lg font-medium mb-4"></p>
+        <div id="options" class="grid gap-4"></div>
+        <button id="nextBtn" class="mt-4 px-4 py-2 bg-purple-600 text-white rounded" onclick="nextQuestion()">Next</button>
+      </div>
+
+      <div id="result-box" class="hidden text-center mt-6">
+        <h2 class="text-2xl font-bold mb-4">Quiz Completed!</h2>
+        <p id="score-text" class="text-xl mb-4"></p>
+        <button class="px-4 py-2 bg-green-600 text-white rounded" onclick="restartQuiz()">Restart Quiz</button>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    let questions = [];
+    let currentIndex = 0;
+    let score = 0;
+    let selectedOption = null;
+
+    async function startQuiz() {
+      const topic = document.getElementById('topicSelect').value;
+      if (!topic) return alert("Please select a topic");
+
+      // Fetch questions from backend
+      try {
+        const res = await fetch(`http://localhost:5000/questions/${topic}`);
+        questions = await res.json();
+
+        if (!questions.length) {
+          alert("No questions available for this topic");
+          return;
+        }
+
+        currentIndex = 0;
+        score = 0;
+        document.getElementById('topic-title').innerText = `Quiz: ${topic.toUpperCase()}`;
+        document.getElementById('question-box').classList.remove('hidden');
+        document.getElementById('result-box').classList.add('hidden');
+        showQuestion();
+      } catch (err) {
+        console.error(err);
+        alert("Error fetching questions from server");
+      }
+    }
+
+    function showQuestion() {
+      selectedOption = null;
+      const q = questions[currentIndex];
+      document.getElementById('question-text').innerText = q.question;
+
+      const optionsDiv = document.getElementById('options');
+      optionsDiv.innerHTML = '';
+      q.options.forEach((opt, index) => {
+        const btn = document.createElement('button');
+        btn.className = 'p-3 bg-gray-200 rounded hover:bg-purple-200 text-left';
+        btn.innerText = opt;
+        btn.onclick = () => selectOption(opt, btn);
+        optionsDiv.appendChild(btn);
+      });
+    }
+
+    function selectOption(option, btn) {
+      selectedOption = option;
+
+      // Highlight selected
+      document.querySelectorAll('#options button').forEach(b => b.classList.remove('bg-purple-400', 'text-white'));
+      btn.classList.add('bg-purple-400', 'text-white');
+    }
+
+    function nextQuestion() {
+      if (!selectedOption) return alert("Please select an option");
+
+      if (selectedOption === questions[currentIndex].answer) score++;
+
+      currentIndex++;
+      if (currentIndex < questions.length) {
+        showQuestion();
+      } else {
+        showResult();
+      }
+    }
+
+    function showResult() {
+      document.getElementById('question-box').classList.add('hidden');
+      document.getElementById('result-box').classList.remove('hidden');
+      document.getElementById('score-text').innerText = `You scored ${score} out of ${questions.length}`;
+    }
+
+    function restartQuiz() {
+      document.getElementById('topicSelect').value = '';
+      document.getElementById('topic-title').innerText = 'Select Topic to Start Quiz';
+      document.getElementById('result-box').classList.add('hidden');
+      document.getElementById('question-box').classList.add('hidden');
+    }
+  </script>
+
+</body>
+</html>

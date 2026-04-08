@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Communication Skills</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gradient-to-br from-[#9b51e0]/60 to-[#f165b9]/60 min-h-screen text-gray-800 font-sans">
+
+  <header class="bg-white/90 shadow-md p-6">
+    <h1 class="text-3xl font-bold text-center">Communication Skills</h1>
+    <p class="text-center text-gray-600 mt-2">Master the Art of English Communication</p>
+  </header>
+
+  <main class="max-w-4xl mx-auto p-6 mt-6 bg-white/80 rounded-xl shadow-lg">
+    <section class="mb-8">
+      <h2 class="text-2xl font-semibold mb-2">Why Communication Skills Matter</h2>
+      <p class="text-gray-700">
+        Effective communication is essential for personal and professional growth. Whether it's public speaking, active listening, or fluent English conversation — strong communication builds confidence and clarity in every interaction.
+      </p>
+    </section>
+
+    <section class="mb-10">
+      <h2 class="text-2xl font-semibold mb-4">Video Tutorials</h2>
+
+      <div id="videoContainer" class="grid gap-6 md:grid-cols-2">
+        <p>Loading videos...</p>
+      </div>
+    </section>
+
+    <section class="mb-8">
+      <h2 class="text-2xl font-semibold mb-2">Tips to Improve</h2>
+      <ul class="list-disc ml-6 text-gray-700 space-y-1">
+        <li>Practice speaking in front of a mirror daily</li>
+        <li>Watch English movies or shows with subtitles</li>
+        <li>Engage in group discussions and debates</li>
+        <li>Record and review your own voice</li>
+        <li>Read aloud from English newspapers or books</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="bg-white/90 text-center text-gray-500 py-4 mt-6">
+    &copy; 2025 Personality Development Hub | All rights reserved.
+  </footer>
+
+  <script>
+    const backendUrl = "http://localhost:5000";
+
+    fetch(`${backendUrl}/videos`)
+      .then(res => res.json())
+      .then(data => {
+        const container = document.getElementById("videoContainer");
+        if(data.length === 0){
+          container.innerHTML = "<p>No videos available</p>";
+        } else {
+          container.innerHTML = data.map(v => `
+            <a href="${v.link}" target="_blank" class="bg-white p-4 shadow-md rounded-xl hover:shadow-lg transition">
+              <img class="w-full h-56 object-cover rounded-lg" src="https://img.youtube.com/vi/${getYoutubeID(v.link)}/hqdefault.jpg" alt="Video thumbnail">
+              <h3 class="mt-2 font-bold">${v.title}</h3>
+              <p class="text-sm text-gray-600">Topic: ${v.topic}</p>
+            </a>
+          `).join("");
+        }
+      })
+      .catch(err => {
+        console.error(err);
+        document.getElementById("videoContainer").innerHTML = "<p>Error loading videos</p>";
+      });
+
+    // Helper function to extract YouTube video ID
+    function getYoutubeID(url) {
+      const regExp = /v=([^&]+)/;
+      const match = url.match(regExp);
+      return match ? match[1] : "";
+    }
+  </script>
+
+</body>
+</html>
